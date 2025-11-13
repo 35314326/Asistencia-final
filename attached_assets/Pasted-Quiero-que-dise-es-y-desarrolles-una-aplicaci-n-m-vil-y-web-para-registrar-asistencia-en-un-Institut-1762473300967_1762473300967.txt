@@ -1,0 +1,322 @@
+Quiero que diseñes y desarrolles una aplicación móvil y web para registrar asistencia en un Instituto Superior de Formación Docente. La app debe funcionar de manera ágil, moderna, intuitiva y con estética premium. A continuación van todos los requisitos que deben cumplirse estrictamente.
+
+OBJETIVO GENERAL
+
+Crear una app que permita a preceptores registrar asistencia desde el celular utilizando un sistema de deslizamiento tipo Tinder. Debe incluir gestión de alumnos, profesorados, materias, años, divisiones y usuarios. Además, debe manejar roles, sincronización, reportes y un diseño visual moderno en tonos azules, blanco y grises degradados.
+
+INTERFAZ Y FLUJO PRINCIPAL (TOMA DE ASISTENCIA)
+
+En la pantalla principal, el preceptor verá un calendario que muestre por defecto la fecha actual (ajustada a la zona horaria local).
+
+Luego deberá seleccionar:
+
+Profesorado
+
+Año (1°, 2°, 3°, 4°)
+
+División (A, B, C, D, E…)
+
+Materia correspondiente
+
+Una vez filtrado el curso, deben aparecer las tarjetas de alumnos, una por vez, con foto y nombre.
+
+El usuario podrá arrastrar la tarjeta hacia la izquierda para marcar ausente (con sombra roja progresiva según se arrastra) y arrastrar hacia la derecha para marcar presente (con sombra verde).
+
+Cada deslizamiento debe incluir una animación fluida tipo Tinder, con transiciones modernas y gestos naturales.
+
+Debe existir un botón de volver para rehacer el swipe anterior y corregir la asistencia.
+
+Cuando se completa la lista, mostrar mensaje “Asistencia finalizada” más un resumen (presentes, ausentes, justificados si se implementan).
+
+Guardar automáticamente cada swipe en tiempo real. Debe funcionar incluso sin conexión: almacenar localmente y sincronizar cuando vuelva la red.
+
+Las interfaces deben ser minimalistas, limpias, rápidas y elegantes.
+
+AGREGADO, EDICIÓN Y BAJA DE ALUMNOS
+
+Desde un panel, el usuario autorizado puede agregar nuevos alumnos mediante formulario.
+
+Se debe permitir subir foto (tomada desde cámara o cargada).
+
+Para eliminar un alumno, usar soft delete, marcándolo como “abandonó” sin eliminar datos históricos.
+
+Posibilidad de importar/exportar listados en CSV y Excel.
+
+GESTIÓN DE PROFESORADOS Y MATERIAS
+
+Crear una tabla o estructura para profesorados.
+
+Para cada profesorado, cargar sus materias por año (1° a 4°) y opcionalmente por división.
+
+Se debe poder asignar materias a cada profesorado y año.
+
+Los alumnos deben ser asignados a: profesorado, año, división y materia correspondiente.
+
+Validaciones: asegurar que la materia corresponda al programa elegido.
+
+ROLES Y PERMISOS (RBAC)
+
+Definir roles con permisos totalmente diferenciados:
+
+Super-Admin: crear/eliminar profesorados, años, divisiones, materias y usuarios. Puede gestionar todo el sistema.
+
+Administrador / Coordinador: puede crear materias, cargar estudiantes, ver reportes, pero no eliminar profesorados ni la estructura principal.
+
+Preceptor: toma asistencias, corrige asistencias recientes, agrega o da de baja alumnos de su división, pero no puede borrar ni editar estructuras académicas.
+
+Auditor/Lectura: solo puede ver reportes e historial.
+
+Debe implementarse control de permisos tanto en el frontend como en el backend.
+
+BASE DE DATOS (DISEÑO COMPLETO)
+
+Diseñar una BD relacional (preferentemente PostgreSQL). Incluir todas las tablas necesarias con relaciones claras. Aquí están las mínimas obligatorias:
+
+1. programas (profesorados)
+
+id
+
+nombre
+
+descripcion
+
+estado (activo/inactivo)
+
+2. materias
+
+id
+
+nombre
+
+programa_id (FK)
+
+año (1–4)
+
+3. divisiones
+
+id
+
+division (A, B, C, ...)
+
+programa_id
+
+año
+
+4. estudiantes
+
+id
+
+nombre
+
+apellido
+
+dni (opcional)
+
+foto_url
+
+programa_id
+
+año
+
+division
+
+estado (activo/abandono/egresado)
+
+created_at / updated_at
+
+5. usuarios
+
+id
+
+nombre
+
+email
+
+role (superadmin / admin / preceptor / auditor)
+
+contraseña hasheada (bcrypt o Argon2)
+
+last_login
+
+6. asistencia
+
+id
+
+estudiante_id
+
+usuario_id (preceptor)
+
+materia_id
+
+fecha
+
+estado (presente / ausente / justificado)
+
+metodo (swipe / manual)
+
+updated_by
+
+created_at / updated_at
+
+7. logs_auditoria
+
+id
+
+usuario_id
+
+accion
+
+tabla_afectada
+
+registro_id
+
+fecha
+
+8. storage_archivos (opcional)
+
+id
+
+tipo
+
+url
+
+metadata
+
+Asegurar índices en:
+
+fecha + materia
+
+programa + año + división
+
+estudiante_id
+
+usuario_id
+
+materia_id
+
+API / BACKEND
+
+Debe incluir endpoints REST o GraphQL (tu elección) para:
+
+Login y autenticación (JWT con refresh tokens).
+
+CRUD de profesorados, materias, divisiones, estudiantes y usuarios.
+
+Toma de asistencia (crear, actualizar, corregir).
+
+Sincronización offline.
+
+Exportes (CSV/pdf).
+
+Debe incluir validaciones fuertes en el backend (no confiar en la UI).
+
+SEGURIDAD
+
+HTTPS obligatorio.
+
+Contraseñas con bcrypt/Argon2.
+
+Control de roles y permisos por servidor.
+
+Auditoría completa de cambios.
+
+Eliminación solo lógica (soft delete).
+
+Protección contra duplicados de asistencia (un registro por alumno por materia y fecha).
+
+Política de retención de datos y respaldo diario de la BD.
+
+DISEÑO VISUAL Y UX
+
+El estilo debe ser moderno, elegante y sorprendente:
+
+Tonos azules, blancos, grises degradados.
+
+Microanimaciones en cada swipe.
+
+Sombras suaves, esquinas redondeadas.
+
+Transiciones fluidas tipo Material Design o estilo minimalista contemporáneo.
+
+Tipografía limpia y moderna.
+
+Interfaz simple y rápida para el preceptor (uso con una sola mano).
+
+Modo offline con indicador de sincronización pendiente.
+
+Fotos optimizadas (formato webp/avif).
+
+FUNCIONALIDADES EXTRAS RECOMENDADAS
+
+Reportes por alumno, materia, curso o periodo.
+
+Notificaciones opcionales (si se desea).
+
+Atajo para marcar todos “presente” o todos “ausente”.
+
+Soporte para tablet y móvil.
+
+Modo oscuro opcional.
+
+Multi-sede (si el instituto tiene más de un edificio).
+
+Internacionalización (ES by default, posibilidad de otros idiomas).
+
+TECNOLOGÍAS RECOMENDADAS
+
+Puedes elegir libremente, pero sugerir:
+
+Frontend: Flutter, React Native o React Web.
+
+Backend: Node.js (NestJS), Django, Laravel o el que prefieras.
+
+BD: PostgreSQL.
+
+Almacenamiento de fotos: S3 o servicio equivalente.
+
+Cache: Redis.
+
+Autenticación: JWT o sesiones seguras.
+
+REQUISITOS NO FUNCIONALES
+
+Alta velocidad de respuesta.
+
+Soporte offline real.
+
+Escalabilidad (más usuarios en el futuro).
+
+Código modular y documentado.
+
+Tests unitarios y de interfaz.
+
+OBJETIVO FINAL DEL PROMPT
+
+Con toda esta información, quiero que generes:
+
+La arquitectura completa
+
+El diseño del frontend
+
+El diseño del backend
+
+El esquema de la BD
+
+El flujo de pantallas
+
+Las animaciones
+
+Los endpoints necesarios
+
+Las rutas
+
+La lógica de permisos
+
+La experiencia del usuario
+
+Los casos límite
+
+El diseño visual propuesto
+
+Y que todo esto resulte en una app moderna, veloz, intuitiva y muy fácil de usar para los preceptores, con una estética fuerte, con colores azules, blanco y grises degradados, animaciones tipo swipe y controles simples.
+las credenciales del super admin tienen que ser, usuario: admin  contraseña: 123
